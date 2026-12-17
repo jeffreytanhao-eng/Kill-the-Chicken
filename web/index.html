@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>消灭血母鸡</title>
+  <style>
+    :root {
+      --ink: #0a080b;
+      --blood: #b3121a;
+      --blood-dim: #5c0d12;
+      --gold: #d9a94a;
+      --parchment: #d8ccb4;
+      --parchment-dim: #8d8577;
+      --panel: rgba(12, 10, 13, 0.82);
+      --edge: rgba(217, 169, 74, 0.28);
+      --serif: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+      --sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--ink);
+      color: var(--parchment);
+      font-family: var(--sans);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    #app { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    #viewport { position: absolute; inset: 0; }
+    #viewport canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+    #vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,0.55) 100%);
+      mix-blend-mode: multiply;
+    }
+    #hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--sans); }
+    #hud.hidden { display: none; }
+
+    #objective {
+      position: absolute; top: 16px; left: 18px; max-width: 320px;
+      padding: 10px 14px 12px; border-left: 2px solid var(--blood);
+      background: linear-gradient(90deg, rgba(10,8,11,0.82), rgba(10,8,11,0));
+    }
+    #objective .q-title { font-family: var(--serif); font-size: 15px; color: var(--gold); letter-spacing: 1px; }
+    #objective .q-body { margin-top: 4px; font-size: 13px; line-height: 1.6; color: var(--parchment); }
+    #objective .q-progress { margin-top: 4px; font-size: 12px; color: var(--parchment-dim); }
+
+    #crosshair { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); }
+    #crosshair i {
+      position: absolute; background: rgba(230, 220, 200, 0.85);
+      box-shadow: 0 0 3px rgba(0,0,0,0.9); transition: opacity 0.12s linear;
+    }
+    #crosshair .dot { width: 2px; height: 2px; left: 12px; top: 12px; border-radius: 50%; }
+    #crosshair .up { width: 2px; height: 7px; left: 12px; top: calc(12px - 7px - var(--spread, 3px)); }
+    #crosshair .down { width: 2px; height: 7px; left: 12px; top: calc(12px + var(--spread, 3px)); }
+    #crosshair .left { height: 2px; width: 7px; top: 12px; left: calc(12px - 7px - var(--spread, 3px)); }
+    #crosshair .right { height: 2px; width: 7px; top: 12px; left: calc(12px + var(--spread, 3px)); }
+    #hitmarker {
+      position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%) rotate(45deg);
+      opacity: 0;
+    }
+    #hitmarker::before, #hitmarker::after {
+      content: ""; position: absolute; background: #f2e2c2;
+    }
+    #hitmarker::before { left: 10px; top: 0; width: 2px; height: 22px; }
+    #hitmarker::after { top: 10px; left: 0; height: 2px; width: 22px; }
+    #hitmarker.on { animation: hit 0.18s ease-out; }
+    #hitmarker.head::before, #hitmarker.head::after { background: #ff5a4a; }
+    @keyframes hit { 0% { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scale(1.4); } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(45deg) scale(0.9); } }
+
+    #damage-flash {
+      position: absolute; inset: 0; opacity: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(150,0,0,0) 30%, rgba(160,12,12,0.75) 100%);
+      transition: opacity 0.35s ease-out;
+    }
+    #damage-flash.on { opacity: 1; transition: opacity 0.06s ease-in; }
+
+    #boss-bar {
+      position: absolute; top: 18px; left: 50%; transform: translateX(-50%); width: min(560px, 70%);
+      text-align: center;
+    }
+    #boss-bar .boss-name {
+      font-family: var(--serif); font-size: 16px; letter-spacing: 3px; color: #e8c98d;
+      text-shadow: 0 2px 6px #000;
+    }
+    #boss-bar .boss-track {
+      margin-top: 6px; height: 12px; border: 1px solid rgba(217,169,74,0.45);
+      background: rgba(0,0,0,0.65); box-shadow: 0 0 12px rgba(0,0,0,0.8) inset;
+      border-radius: 2px; overflow: hidden;
+    }
+    #boss-bar .boss-fill {
+      height: 100%; width: 100%; transition: width 0.18s linear;
+      background: linear-gradient(90deg, #5c0d12, #c0161f 55%, #ea3a26);
+      box-shadow: 0 0 10px rgba(220,30,30,0.6);
+    }
+    #boss-bar.low .boss-fill { background: linear-gradient(90deg, #7a0d0d, #ef2b16 60%, #ff6a2b); }
+
+    #hp-panel { position: absolute; left: 24px; bottom: 22px; display: flex; align-items: flex-end; gap: 14px; }
+    .orb {
+      position: relative; width: 92px; height: 92px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 30%, rgba(255,255,255,0.18), rgba(0,0,0,0) 45%), #1a0b0d;
+      border: 2px solid rgba(217,169,74,0.42);
+      box-shadow: 0 0 18px rgba(0,0,0,0.8), inset 0 0 22px rgba(180,20,20,0.35);
+      overflow: hidden;
+    }
+    .orb .fill {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+      background: linear-gradient(180deg, #d1281f, #6d0b10);
+      box-shadow: 0 0 16px rgba(200,25,25,0.6);
+      transition: height 0.18s linear;
+    }
+    .orb .num {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 26px; color: #f4e7cf; text-shadow: 0 2px 6px #000;
+    }
+    .orb.low { animation: pulse 0.9s infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 18px rgba(0,0,0,0.8), inset 0 0 22px rgba(220,30,30,0.5); } 50% { box-shadow: 0 0 26px rgba(220,30,30,0.65), inset 0 0 28px rgba(255,60,40,0.7); } }
+
+    #ammo-panel { position: absolute; right: 24px; bottom: 22px; text-align: right; min-width: 190px; }
+    #ammo-panel .weapon-name { font-family: var(--serif); font-size: 16px; color: var(--gold); letter-spacing: 2px; }
+    #ammo-panel .ammo-line { font-family: var(--serif); font-size: 34px; line-height: 1.05; color: #f4e7cf; text-shadow: 0 2px 8px #000; }
+    #ammo-panel .ammo-line small { font-size: 16px; color: var(--parchment-dim); margin-left: 4px; }
+    #ammo-panel .meta-line { margin-top: 6px; font-size: 13px; color: var(--parchment-dim); display: flex; gap: 14px; justify-content: flex-end; }
+    #ammo-panel .meta-line b { color: var(--gold); font-weight: 500; }
+    #weapon-slots { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+    #weapon-slots span {
+      font-size: 11px; padding: 2px 7px; border: 1px solid rgba(217,169,74,0.25);
+      color: var(--parchment-dim); border-radius: 2px;
+    }
+    #weapon-slots span.on { border-color: var(--gold); color: var(--gold); }
+    #weapon-slots span.locked { opacity: 0.35; }
+
+    #prompt {
+      position: absolute; left: 50%; bottom: 33%; transform: translateX(-50%);
+      padding: 7px 16px; border: 1px solid var(--edge); background: var(--panel);
+      font-size: 14px; letter-spacing: 1px; color: var(--parchment); border-radius: 3px;
+    }
+    #prompt b { color: var(--gold); font-weight: 600; }
+
+    #toast {
+      position: absolute; left: 50%; top: 84px; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    #toast div {
+      padding: 6px 14px; background: var(--panel); border-left: 2px solid var(--blood);
+      font-size: 13px; color: var(--parchment); animation: toastIn 0.2s ease-out;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    #hint {
+      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+      font-size: 11px; color: rgba(216, 204, 180, 0.45); letter-spacing: 1px;
+    }
+
+    .screen {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(ellipse at center, rgba(18,12,14,0.86), rgba(4,3,5,0.96));
+      backdrop-filter: blur(3px); z-index: 10;
+    }
+    .screen[hidden] { display: none; }
+    .card {
+      width: min(640px, 88vw); max-height: 86vh; overflow: auto;
+      padding: 28px 32px 26px; background: rgba(10, 8, 11, 0.94);
+      border: 1px solid var(--edge); box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      position: relative;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 6px; border: 1px solid rgba(217,169,74,0.12); pointer-events: none;
+    }
+    .card h1 {
+      margin: 0 0 4px; font-family: var(--serif); font-size: 30px; letter-spacing: 6px;
+      color: #e6c287; text-shadow: 0 0 24px rgba(179,18,26,0.5); font-weight: 500;
+    }
+    .card .sub { font-size: 12px; letter-spacing: 3px; color: var(--parchment-dim); }
+    .card .body { margin-top: 18px; font-size: 13px; line-height: 1.85; color: var(--parchment); }
+    .rule { height: 1px; margin: 16px 0; background: linear-gradient(90deg, rgba(217,169,74,0.4), rgba(217,169,74,0)); }
+    .keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; font-size: 12.5px; color: var(--parchment-dim); }
+    .keys b { color: var(--parchment); font-weight: 500; }
+    .btn {
+      pointer-events: auto; cursor: pointer; font-family: var(--serif); letter-spacing: 3px;
+      padding: 11px 26px; font-size: 15px; color: #1a1114;
+      background: linear-gradient(180deg, #e3bd77, #c69a44);
+      border: 1px solid #f0d49a; border-radius: 2px; transition: transform 0.1s, filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: translateY(1px); }
+    .btn.ghost {
+      background: transparent; color: var(--parchment); border: 1px solid rgba(217,169,74,0.4);
+    }
+    .actions { margin-top: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    #shop-grid { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .shop-item {
+      pointer-events: auto; text-align: left; cursor: pointer;
+      padding: 11px 13px; background: rgba(24, 18, 20, 0.85);
+      border: 1px solid rgba(217,169,74,0.2); border-radius: 2px; color: var(--parchment);
+      font-family: var(--sans); transition: border-color 0.15s, background 0.15s;
+    }
+    .shop-item:hover:not(:disabled) { border-color: var(--gold); background: rgba(38, 26, 24, 0.95); }
+    .shop-item:disabled { opacity: 0.42; cursor: not-allowed; }
+    .shop-item .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .shop-item .nm { font-family: var(--serif); font-size: 14.5px; color: #e8d3ac; }
+    .shop-item .pr { font-size: 13px; color: var(--gold); }
+    .shop-item .ds { margin-top: 4px; font-size: 11.5px; line-height: 1.5; color: var(--parchment-dim); }
+    .shop-item .owned { color: #7fa86b; }
+    #shop-gold { color: var(--gold); font-family: var(--serif); }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 22px; margin-top: 16px; }
+    .stat-grid div { display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px dashed rgba(217,169,74,0.14); padding-bottom: 6px; }
+    .stat-grid span:first-child { color: var(--parchment-dim); }
+    .stat-grid span:last-child { color: var(--parchment); font-family: var(--serif); font-size: 14px; }
+
+    #fatal {
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+      background: #08070a; color: var(--parchment); font-size: 14px; text-align: center; padding: 24px; z-index: 20;
+    }
+    #status { position: absolute; bottom: 4px; left: 6px; font-size: 10px; color: rgba(216,204,180,0.35); }
+    #status[data-state="error"] { color: #d9534f; }
+    @media (max-width: 760px) {
+      #hint { display: none; }
+      #hp-panel { left: 14px; bottom: 14px; }
+      .orb { width: 72px; height: 72px; }
+      .orb .num { font-size: 20px; }
+      #ammo-panel { right: 14px; bottom: 14px; min-width: 150px; }
+      #ammo-panel .ammo-line { font-size: 26px; }
+      #ammo-panel .ammo-line small { font-size: 13px; }
+      #weapon-slots span { font-size: 10px; padding: 1px 5px; }
+      #objective { max-width: 62vw; padding: 8px 10px; }
+      #objective .q-title { font-size: 13px; }
+      #objective .q-body { font-size: 12px; }
+      #boss-bar { width: 86%; }
+    }
+    @media (max-width: 640px) {
+      .keys, #shop-grid, .stat-grid { grid-template-columns: 1fr; }
+      .card { padding: 22px 18px; }
+      .card h1 { font-size: 23px; letter-spacing: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="viewport"></div>
+    <div id="vignette"></div>
+
+    <div id="hud" class="hidden">
+      <div id="objective">
+        <div class="q-title">消灭血母鸡</div>
+        <div class="q-body">去营地找女祭司接取任务</div>
+        <div class="q-progress"></div>
+      </div>
+      <div id="boss-bar" hidden>
+        <div class="boss-name">血母鸡</div>
+        <div class="boss-track"><div class="boss-fill"></div></div>
+      </div>
+      <div id="crosshair"><i class="dot"></i><i class="up"></i><i class="down"></i><i class="left"></i><i class="right"></i></div>
+      <div id="hitmarker"></div>
+      <div id="damage-flash"></div>
+      <div id="prompt" hidden></div>
+      <div id="toast"></div>
+
+      <div id="hp-panel">
+        <div class="orb" id="hp-orb">
+          <div class="fill" id="hp-fill"></div>
+          <div class="num" id="hp-num">100</div>
+        </div>
+      </div>
+      <div id="ammo-panel">
+        <div class="weapon-name" id="weapon-name">匕首</div>
+        <div class="ammo-line"><span id="ammo-mag">—</span><small id="ammo-reserve"></small></div>
+        <div class="meta-line"><span>金币 <b id="gold">0</b></span><span>药剂 <b id="potions">0</b></span></div>
+        <div id="weapon-slots">
+          <span data-slot="1" class="on">1 匕首</span>
+          <span data-slot="2">2 手枪</span>
+          <span data-slot="3" class="locked">3 主武器</span>
+        </div>
+      </div>
+      <div id="hint">WASD 移动 · 移动鼠标转视角 · 左键开火 · R 换弹 · 1/2/3 换武器 · B 商店 · E 交互 · F 药剂 · ESC 暂停</div>
+    </div>
+
+    <div id="start-screen" class="screen">
+      <div class="card">
+        <h1>消灭血母鸡</h1>
+        <div class="sub">BLOOD HEN · 第一幕</div>
+        <div class="rule"></div>
+        <div class="body">
+          血月压在罗格营地上空。埋骨之地里，一只被血巢供养的母鸡正在孵化整片荒原的怪物。<br>
+          去营地找女祭司接下悬赏，出北门清剿怪物，然后把它杀掉。
+        </div>
+        <div class="rule"></div>
+        <div class="body" id="profile-line" style="font-size:12px;color:#8d8577;margin-top:12px;"></div>
+        <div class="keys">
+          <div><b>WASD</b> 移动 / 方向键也可转向</div>
+          <div><b>鼠标</b> 视角 · 左键开火</div>
+          <div><b>Shift</b> 疾跑 · <b>空格</b> 跳</div>
+          <div><b>1 / 2 / 3</b> 匕首 / 手枪 / 主武器</div>
+          <div><b>R</b> 换弹 · <b>F</b> 喝药</div>
+          <div><b>E</b> 交互 · <b>B</b> 营地商店</div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="start-btn" type="button">进入营地</button>
+          <button class="btn ghost" id="mute-btn" type="button">音效 开</button>
+          <button class="btn ghost" id="lock-help" type="button">视角操作说明</button>
+        </div>
+        <div class="body" id="lock-note" style="display:none;margin-top:14px;font-size:12px;color:#8d8577;">
+          鼠标移动即可转视角；如果端内窗口无法锁定鼠标，光标推到画面边缘会持续转向（键盘方向键同样可以转向）。
+        </div>
+        <div style="margin-top:10px;font-size:11px;line-height:1.6;color:#6b6459;">
+          模型资源：KayKit Skeletons（CC0）；Handpainted Rooster by rukh3d、Tent by Musaev H.N.、Barrel by DZs、Crate by Memorie、Tombstone by Huanart、Cart by Skrypt、Well by Edmund 3D、Priest by DJMaesen、Merchant by Anticipateants（均为 CC BY 4.0，via Sketchfab）。
+        </div>
+      </div>
+    </div>
+
+    <div id="pause-screen" class="screen" hidden>
+      <div class="card">
+        <h1>暂停</h1>
+        <div class="sub">BLOOD HEN</div>
+        <div class="rule"></div>
+        <div class="body">血月还在头顶，怪物不会走。</div>
+        <div class="actions">
+          <button class="btn" id="resume-btn" type="button">继续</button>
+          <button class="btn ghost" id="pause-shop-btn" type="button">商店</button>
+          <button class="btn ghost" id="restart-btn" type="button">重开一局</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="shop-screen" class="screen" hidden>
+      <div class="card">
+        <h1>黑市商人</h1>
+        <div class="sub">只能在营地购买 · 金币 <span id="shop-gold">0</span></div>
+        <div class="rule"></div>
+        <div class="body" style="margin-top:0">“钱够了再说话。AK 后坐大，没本事别买。”</div>
+        <div id="shop-grid"></div>
+        <div class="actions">
+          <button class="btn" id="shop-close" type="button">离开 (B)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-screen" class="screen" hidden>
+      <div class="card">
+        <h1 id="result-title">血母鸡已死</h1>
+        <div class="sub">任务完成</div>
+        <div class="stat-grid" id="result-stats"></div>
+        <div class="body" id="result-note" style="font-size:12px;color:#8d8577;"></div>
+        <div class="actions">
+          <button class="btn" id="result-again" type="button">再战一局</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="death-screen" class="screen" hidden>
+      <div class="card">
+        <h1 style="color:#c0161f">你倒下了</h1>
+        <div class="sub">血月吞掉了你的影子</div>
+        <div class="body">营地里的火还没灭，女祭司会把你拉回来。进度与金币不会丢失。</div>
+        <div class="actions">
+          <button class="btn" id="respawn-btn" type="button">在营地重生</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fatal"></div>
+    <div id="status" role="status" data-state="loading"></div>
+  </div>
+  <!-- TRAE_PAGE_ENTRY -->
+</body>
+</html>

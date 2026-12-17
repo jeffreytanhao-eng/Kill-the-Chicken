@@ -1,0 +1,18 @@
+{
+  "brute": {
+    "file": "brute.glb",
+    "clips": ["ghoul_attack1", "ghoul_attack2", "ghoul_block1", "ghoul_death1", "ghoul_death2", "ghoul_hit1", "ghoul_hit2", "ghoul_idle1", "ghoul_idle2", "ghoul_run1", "ghoul_taunt1", "ghoul_walk1"],
+    "author": "Ziggertron",
+    "license": "cc-by",
+    "source_uid": "7783e2a3729e4d5e993230484da724d9",
+    "height_m": 1.85
+  },
+  "shooter": {
+    "file": "shooter.glb",
+    "clips": ["wraith_attack1", "wraith_block1", "wraith_death1", "wraith_hit1", "wraith_idle1", "wraith_run1", "wraith_taunt1", "wraith_walk1"],
+    "author": "Sketchfab (Baldur's Gate DA2 Wraith)",
+    "license": "cc-by",
+    "source_uid": "756396869a9542c49ef757e9d23e5c89",
+    "height_m": 1.8
+  }
+}

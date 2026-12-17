@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "blood-hen": {
+      "url": "https://${traeapp.hostname}/__trae_mcp"
+    }
+  }
+}

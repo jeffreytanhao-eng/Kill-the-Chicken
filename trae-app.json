@@ -1,0 +1,14 @@
+{
+  "app_id": "app_7476c73a-a7ca-415b-92f7-d8415cf6d5d6",
+  "channel": "local",
+  "package_path": "./package",
+  "display": {
+    "name": "blood-hen",
+    "summary": "TRAE App",
+    "description": "HTTP MCP App with a Global entry.",
+    "tags": []
+  },
+  "entry": {
+    "has_global_ui": true
+  }
+}

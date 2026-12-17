@@ -1,0 +1,74 @@
+[
+  {
+    "file": "camp_tent.glb",
+    "name": "Tent",
+    "author": "Musaev H.N.",
+    "license": "cc-by",
+    "source_uid": "fa46028e8d3849399ba5271df07ed99c",
+    "bytes": 659796,
+    "height_m": 3
+  },
+  {
+    "file": "barrel.glb",
+    "name": "Barrel",
+    "author": "DZs",
+    "license": "cc-by",
+    "source_uid": "ef2024160ce640558614d2d34d1e3c47",
+    "bytes": 253780,
+    "height_m": 1
+  },
+  {
+    "file": "crate.glb",
+    "name": "Wooden Crate",
+    "author": "Memorie",
+    "license": "cc-by",
+    "source_uid": "2a3ac54357bb4b92bfbc119111c09fd1",
+    "bytes": 244512,
+    "height_m": 0.9
+  },
+  {
+    "file": "gravestone.glb",
+    "name": "Tombstone",
+    "author": "Huanart",
+    "license": "cc-by",
+    "source_uid": "6ff9cc405b3748f18d4c55803d242c15",
+    "bytes": 162132,
+    "height_m": 1.3
+  },
+  {
+    "file": "cart.glb",
+    "name": "Low Poly Medieval Cart",
+    "author": "Skrypt",
+    "license": "cc-by",
+    "source_uid": "294b8a30c9b1454497e66680d0800708",
+    "bytes": 93712,
+    "height_m": 1.5
+  },
+  {
+    "file": "campfire.glb",
+    "name": "Campfire",
+    "author": "filthycent",
+    "license": "cc-by",
+    "source_uid": "c9d956a68c894a92bc5bedd5fed95831",
+    "bytes": 242840,
+    "height_m": 0.6
+  },
+  {
+    "file": "well.glb",
+    "name": "Stone Well Stylized",
+    "author": "Edmund 3D",
+    "license": "cc-by",
+    "source_uid": "afcddfb8ad324492a634be9d2769062f",
+    "bytes": 278108,
+    "height_m": 2.2
+  },
+  {
+    "file": "fence.glb",
+    "name": "Wooden Fence",
+    "author": "SamMiller",
+    "license": "cc-by",
+    "source_uid": "8663b19f763f4a358537be148ba082fa",
+    "bytes": 55844,
+    "height_m": 2.6
+  }
+]

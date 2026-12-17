@@ -1,0 +1,20 @@
+[
+  {
+    "file": "priest.glb",
+    "name": "Hooded Cultist",
+    "author": "DJMaesen",
+    "license": "cc-by",
+    "source_uid": "60f6f26ac2054b09a0b4757fbc771d18",
+    "bytes": 653028,
+    "height_m": 1.75
+  },
+  {
+    "file": "merchant.glb",
+    "name": "Daggerfall Innkeeper",
+    "author": "Anticipateants",
+    "license": "cc-by",
+    "source_uid": "8d6788ce012f402d881d2f4067950d5a",
+    "bytes": 201828,
+    "height_m": 1.75
+  }
+]

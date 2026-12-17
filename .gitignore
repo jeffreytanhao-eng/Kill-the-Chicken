@@ -1,0 +1,20 @@
+node_modules/
+.trae/
+dist/
+plugin/
+/package/*
+!/package/.mcp.json
+!/package/capabilities.json
+!/package/plugin.json
+.trae-app-release/
+.trae-app-data/
+
+# 端外静态站点构建产物（可由 npm run build:web 重新生成）
+site/
+
+# 发布准备产生的中间目录
+.release/
+.release-*/
+
+# 截图等本地素材
+.screenshots/

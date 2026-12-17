@@ -1,0 +1,43 @@
+{
+  "name": "blood-hen",
+  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx,.mts,.cts --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck && trae-app check --project-dir .",
+    "build": "npm run lint && npm run typecheck && trae-app build",
+    "build:web": "vite build",
+    "dev:web": "vite",
+    "start": "node dist/server.mjs",
+    "prepare:site": "trae-app prepare-site",
+    "prepare:release": "trae-app prepare-release"
+  },
+  "dependencies": {
+    "@byted-trae/trae-app-kit": "0.1.0",
+    "@modelcontextprotocol/ext-apps": "2.0.3",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "three": "^0.181.0",
+    "zod": "4.2.0"
+  },
+  "devDependencies": {
+    "@byted-trae/trae-app-tools": "0.1.1",
+    "@types/node": "20.19.43",
+    "@types/three": "^0.181.0",
+    "@typescript-eslint/parser": "7.18.0",
+    "eslint": "8.57.1",
+    "typescript": "7.0.2",
+    "vite": "^5.4.21"
+  },
+  "overrides": {
+    "@typescript-eslint/parser": {
+      "typescript": "5.9.3"
+    }
+  }
+}

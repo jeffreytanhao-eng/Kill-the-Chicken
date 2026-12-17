@@ -1,0 +1,6 @@
+[
+  { "file": "knife.glb", "name": "Tactical Knife", "author": "Sketchfab user", "license": "cc-by", "source_uid": "knife", "bytes": 263620, "size_m": [0.08, 0.05, 0.30] },
+  { "file": "pistol.glb", "name": "Semi-Auto Pistol", "author": "Sketchfab user", "license": "cc-by", "source_uid": "pistol", "bytes": 542528, "size_m": [0.04, 0.17, 0.22] },
+  { "file": "smg.glb", "name": "MP5 SMG", "author": "Sketchfab user", "license": "cc-by", "source_uid": "smg", "bytes": 737612, "size_m": [0.06, 0.28, 0.50] },
+  { "file": "ak.glb", "name": "AK-47 Rifle", "author": "Sketchfab user", "license": "cc-by", "source_uid": "ak", "bytes": 537728, "size_m": [0.07, 0.27, 0.90] }
+]

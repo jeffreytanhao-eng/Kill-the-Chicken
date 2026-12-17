@@ -1,0 +1,7 @@
+[
+  { "file": "arch.glb", "name": "Ancient Ruined Sandstone Archway & Gate", "author": "mana5677", "license": "cc-by", "source_uid": "76fe696447c54e9ca4fa97c591e75ccc", "bytes": 798672, "height_m": 4.0, "size": [3.2, 4.0, 0.8] },
+  { "file": "ruin_wall.glb", "name": "Destroyed wall", "author": "ivanjirons0708", "license": "cc-by", "source_uid": "2e87f00f53b447a58c87f4eee9801e0b", "bytes": 403148, "height_m": 2.4, "size": [4.0, 2.4, 0.5] },
+  { "file": "pillar.glb", "name": "Stylized Ruined Stone Column", "author": "blockbusterandy", "license": "cc-by", "source_uid": "3272583e06234b99b2e0bb691d398942", "bytes": 320692, "height_m": 3.2, "size": [0.8, 3.2, 0.8] },
+  { "file": "dead_tree.glb", "name": "Gnarled Tree", "author": "Meemoe_", "license": "cc-by", "source_uid": "7bdf7f23455e4298b77d3982461888a7", "bytes": 363480, "height_m": 5.0, "size": [3.5, 5.0, 3.5] },
+  { "file": "brazier.glb", "name": "Castle Brazier", "author": "Avramania", "license": "cc0", "source_uid": "4efc54738e9e4d89a68a5b71d83e3038", "bytes": 140608, "height_m": 1.1, "size": [0.6, 1.1, 0.6] }
+]
